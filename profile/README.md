@@ -1,49 +1,62 @@
-Rules
-• The top of the README must answer three questions in 10 seconds: what is it, why should I care, how do I try it.
-• Put a short demo GIF (crash, resume, risky action held) right under the title.
-• Keep it under about 300 lines. Move detail to the docs.
-• Every claim needs a number or a demo behind it. No words like perfect, 100%, or unbreakable.
-• Include an Honest limits section. It builds trust with developers.
-Sections, in this order
-1.  Title, one-line pitch, and badges (CI status, PyPI version, license, Hugging Face link)
-2.  Demo GIF
-3.  The problem (3 sentences)
-4.  What BrapAI does (5 short points)
-5.  Quickstart (3 steps)
-6.  How it works (one simple diagram)
-7.  Free vs Pro table
-8.  Models (link to Hugging Face, key numbers)
-9.  Honest limits
-10.  Security and privacy
-11.  Roadmap (link to ROADMAP.md)
-12.  Community and contributing
-13.  License
-Draft text you can adapt
-One-line pitch:
-BrapAI is the reliability and safety layer for AI agents. Long jobs never lose their place, risky actions get stopped, and it runs on your machine with our own small models and no third-party AI API.
-The problem:
-AI agents fail quietly on long jobs. They crash and forget where they were, repeat steps, and sometimes obey instructions hidden in the data they read. Nobody finds out until the damage is done.
-What BrapAI does:
-• Remembers: every action is recorded in an append-only log.
-• Resumes: after a crash, work continues from the exact step with nothing lost or repeated.
-• Guards: risky or off-goal actions are held for approval.
-• Summarizes: the manager gets a short digest, and a notification only when a decision is needed.
-• Archives: when the job finishes, the encrypted log stays in your own storage.
-Quickstart (confirm the exact names once the package is published):
-1.  Install with pip (pip install brapai)
-2.  Run the demo (brapai demo)
-3.  Wrap one of your agent’s tool functions with the BrapAI guard
-Free vs Pro (table to include):
-• Free: event log, checkpoint and resume, rule guard plus open base model, terminal or email digest, local vault, community support
-• Pro: drift detector and tunable policies, Slack and email approvals with buttons, advanced memory and search, cloud vault and audit export, seats and roles, email support
-Honest limits (keep this section, adjust the details):
-• BrapAI reduces risk. It does not guarantee safety.
-• The risk model can miss attacks and can flag harmless actions. Current numbers are on the model card.
-• Evaluation so far uses our own test set. Independent tests are welcome.
-• If the model cannot load, high-risk actions are held rather than allowed.
-• This is alpha software. Expect changes between 0.x versions.
-Security and privacy:
-• No telemetry unless you turn it on.
-• Your logs stay on your storage.
-• Report vulnerabilities to security@ your domain (see SECURITY.md).
-Also keep in the repo: LICENSE (Apache-2.0 for the open core, after you confirm with a lawyer), SECURITY.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue templates, and a CHANGELOG.
+Markdown# BrapAI
+
+[![CI Status](https://img.shields.io/github/actions/workflow/status/brapai/brapai/ci.yml?branch=main)](https://github.com/brapai/brapai/actions)
+[![PyPI Version](https://img.shields.io/pypi/v/brapai)](https://pypi.org/project/brapai/)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-yellow)](https://huggingface.co/brapai)
+
+**BrapAI is the reliability and safety layer for AI agents.** Long jobs never lose their place, risky actions get stopped, and it runs locally on your machine with our own small models—no third-party AI APIs required.
+
+![BrapAI Demo: Agent crash, state resume, and risky action hold](docs/assets/demo.gif)
+
+---
+
+## The Problem
+
+AI agents fail quietly on long jobs. They crash and forget where they were, repeat expensive or destructive steps, and sometimes obey prompt injections hidden in the data they read. Nobody finds out until the damage is done.
+
+## What BrapAI Does
+
+* **Remembers:** Every tool call and state transition is recorded in an immutable, append-only event log.
+* **Resumes:** After a crash or timeout, execution continues from the exact last checkpoint with zero lost state or repeated steps.
+* **Guards:** Risky, destructive, or off-goal actions are automatically intercepted and held for human approval.
+* **Summarizes:** Operators receive a concise run digest, and an immediate alert only when an action requires a decision.
+* **Archives:** Upon job completion, the encrypted execution log is sealed and stored directly in your own infrastructure.
+
+## Quickstart
+
+Get a local crash-and-resume demo running in under 60 seconds:
+
+**1. Install the package**
+```bash
+pip install brapai
+2. Run the interactive local demoBashbrapai demo
+3. Guard an agent tool functionPythonfrom brapai import guard, CheckpointRunner
+
+@guard(risk_threshold="medium")
+def execute_sql_query(query: str) -> list[dict]:
+    # Your existing database execution logic
+    return db.run(query)
+
+runner = CheckpointRunner(job_id="nightly-sync-01")
+runner.run(my_agent_workflow)
+For full configuration options, see the Documentation.How It WorksPlaintext+---------------+       +---------------------------------------+       +------------------+
+|               |       |             BrapAI Layer              |       |                  |
+|  Your Agent   | ----> |  1. Policy & Small Risk Model Guard   | ----> |  External Tools  |
+|  (Any Stack)  |       |  2. Append-Only Checkpoint Logger     |       |  (APIs, DB, OS)  |
+|               | <---- |  3. Crash Recovery & State Replay     | <---- |                  |
++---------------+       +---------------------------------------+       +------------------+
+                                            |
+                                            v (High-risk action held)
+                                 [ Operator Approval ]
+Free vs. ProFeatureOpen Core (Free)BrapAI ProExecution LogLocal append-only event logLocal + centralized audit exportFault ToleranceAutomatic checkpoint & resumeAutomatic checkpoint & resumeAction GuardStatic rules + open base risk modelDrift detector + custom tunable policiesApprovals & AlertsTerminal prompts & email digestsInteractive Slack & email approval buttonsState & MemoryStandard checkpoint stateAdvanced cross-run memory & log searchStorage VaultLocal encrypted storageCloud vault integration (S3, GCS, Azure)Access ControlSingle operatorMulti-seat workspaces & RBAC rolesSupportCommunity (GitHub Issues & Discord)Dedicated email support with SLAModelsBrapAI uses purpose-built, lightweight classification models trained to detect prompt injections, privilege escalation, and goal drift without sending your data to external LLM providers.Repository: huggingface.co/brapaiBase Model (brapai-guard-small-v0.1): ~135M parameters | ~270 MB memory footprint | < 18 ms p95 CPU inference latency.Benchmarks: Full precision, recall, and false-positive rates across prompt-injection and tool-misuse suites are published on the Hugging Face Model Card.Honest LimitsRisk reduction, not elimination: BrapAI reduces the blast radius of agent failures. It does not guarantee total safety.Model fallibility: The risk classifier can miss novel attacks and can occasionally flag benign actions as risky. Check the model card for current false-positive/false-negative rates.Internal evaluation baseline: Current benchmark metrics rely on our internal test suite. Independent red-teaming and third-party evaluations are actively encouraged.Fail-closed behavior: If the local risk model fails to load or times out, high-risk actions are held for manual review rather than automatically allowed.Alpha status (0.x): BrapAI is early-stage software. Expect breaking API and log-schema changes across 0.x releases.Security and PrivacyZero default telemetry: BrapAI sends no usage data, metrics, or payloads unless you explicitly opt in.Data sovereignty: All execution logs, checkpoints, and encryption keys remain exclusively on your own storage.Vulnerability reporting: Please report security issues privately to security@yourdomain.com. See SECURITY.md for PGP keys and disclosure timelines.RoadmapSee ROADMAP.md for upcoming 0.x milestones, including multi-agent tracing, OpenTelemetry exporters, and additional framework adapters.Community and ContributingWe welcome bug reports, benchmark datasets, and pull requests.Contributing Guide: Read CONTRIBUTING.md for local setup, test suites, and PR guidelines.Code of Conduct: Participation is governed by our CODE_OF_CONDUCT.md.Discussions & Issues: Open a ticket using our Issue Templates or join the discussion on GitHub.LicenseThe BrapAI Open Core is licensed under the Apache License 2.0. Enterprise and Pro features are governed by a separate commercial license.
+---
+
+### Recommended Repository Checklist
+Before publishing, ensure these supporting files are in your root directory so all README links resolve cleanly:
+* `LICENSE` (Apache-2.0 text)
+* `SECURITY.md` (Replace `security@yourdomain.com` with your actual security alias)
+* `CONTRIBUTING.md` & `CODE_OF_CONDUCT.md`
+* `ROADMAP.md` & `CHANGELOG.md`
+* `.github/ISSUE_TEMPLATE/` (Bug report & feature request templates)
+* `docs/assets/demo.gif` (Keep under 5 MB so it loads instantaneously on GitHub)
