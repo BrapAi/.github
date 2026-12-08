@@ -68,6 +68,8 @@ For full configuration options, see the [Documentation](docs/README.md).
                                             v (High-risk action held)
                                  [ Operator Approval ]
 ```
+<img width="1536" height="1024" alt="Designer" src="https://github.com/user-attachments/assets/a88cee7e-734a-433d-a7aa-8ee5a1271fdc" />
+
 
 ## Free vs. Pro
 
