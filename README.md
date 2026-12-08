@@ -102,7 +102,7 @@ BrapAI uses purpose-built, lightweight classification models trained to detect p
 
 * **Zero default telemetry:** BrapAI sends no usage data, metrics, or payloads unless you explicitly opt in.
 * **Data sovereignty:** All execution logs, checkpoints, and encryption keys remain exclusively on your own storage.
-* **Vulnerability reporting:** Please report security issues privately to `security@yourdomain.com`. See [SECURITY.md](SECURITY.md) for PGP keys and disclosure timelines.
+* **Vulnerability reporting:** Please report security issues privately to `adityaaconnecti@gmail.com`. See [SECURITY.md](SECURITY.md) for PGP keys and disclosure timelines.
 
 ## Roadmap
 
