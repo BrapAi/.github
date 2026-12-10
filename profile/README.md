@@ -1,4 +1,23 @@
-<p align="center"><strong>BrapAI</strong><br>Agent crashed at step 23? Recover without blindly rerunning uncertain work, and block tainted actions before they reach a tool.</p>
+<p align="center">
+  <strong>BrapAI</strong><br>
+  Local SQLite crash-safe resume, SHA-256 audit log, and sub-millisecond taint guard for Python AI agent tools.
+</p>
+
+<p align="center">
+  <a href="https://github.com/BrapAi/brapai#quickstart">Quickstart</a> ·
+  <a href="https://github.com/BrapAi/brapai#guard-an-action">Guard Example</a> ·
+  <a href="https://github.com/BrapAi/brapai#how-it-works">Architecture</a> ·
+  <a href="https://github.com/BrapAi/brapai#proof-not-promises">Benchmarks</a> ·
+  <a href="https://github.com/BrapAi/brapai#what-it-does-not-do">Limits</a> ·
+  <a href="https://github.com/BrapAi/brapai/issues">Report a Break</a>
+</p>
+
+[![CI](https://github.com/BrapAi/brapai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BrapAi/brapai/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/brapai)](https://pypi.org/project/brapai/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/BrapAi/brapai/blob/main/LICENSE)
+[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10--3.13-blue.svg)](https://www.python.org/downloads/)
+
+> **Status:** `v0.1.0` alpha (`Apache-2.0`, Python `3.10–3.13`, pure local core with zero network or telemetry calls).
 
 <!-- BEGIN DEMO OUTPUT -->
 ```text
@@ -17,31 +36,26 @@ HTML report: brapai-audit.html
 
 This captured output is from `brapai demo --no-color`; its capture environment is not recorded.
 
-[![CI](https://github.com/BrapAi/brapai/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BrapAi/brapai/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://github.com/BrapAi/brapai/blob/main/LICENSE)
-[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10--3.13-blue.svg)](https://www.python.org/downloads/)
-
-## The problem
-
-Agent jobs can be interrupted before state is saved. An external action can finish while its result remains unknown. Prompt-injection content can also influence tool arguments, so risky actions need review.
-
-## What it does
-
-- Records run events, step intent and results, and checkpoints in local SQLite.
-- Verifies the event hash chain and makes conservative resume plans.
-- Checks tool calls with deterministic rules, taint tracking, and approval policy.
-- Redacts secrets before writing logs, checkpoints, and digests.
-- Provides a CLI, environment diagnostics, demo, and HTML or JSONL exports.
-
 ## Quickstart
 
-> **Install status:** `v0.1.0` is publishing soon. Until then, install from the repository. After publication, use `pip install brapai`.
-
 ```console
-pip install git+https://github.com/BrapAi/brapai
+pip install brapai
 brapai doctor
 brapai demo --no-color
 ```
+
+## What is BrapAI?
+
+BrapAI is an open-source (`Apache-2.0`) Python library and CLI that protects multi-step AI agents against mid-step crashes and prompt-injected tool calls using a single local SQLite WAL file. Before any guarded function executes, BrapAI logs `step.intent`, checks deterministic rules and SHA-256 taint fingerprints in `<0.01 ms` p50, and redacts secrets before writing checkpoints or audit logs.
+
+### Why BrapAI vs. common alternatives
+
+| Failure Mode | Naive Retry Loop | LLM-as-Judge Guard | BrapAI `v0.1.0` (Local Core) |
+|---|---|---|---|
+| Crash mid-tool after external side effect | Reruns blindly or drops state | Does not manage execution state | Logs `step.intent` upfront; flags unkeyed uncertain steps `needs_review` |
+| Prompt injection in PDF/email into `send_email` | Unchecked | Adds LLM latency and network calls | Hash-fingerprinted taint index + deterministic rules (`0.0091 ms` p50 strict) |
+| Tamper-evident run audit & secret hygiene | Plain text logs | Separate logging pipeline | SHA-256 hash-chained SQLite events + secret redaction + HTML/JSONL export |
+| Runtime dependencies & privacy | Varies | External API or local weights | Pure Python + local SQLite WAL; zero network calls in core |
 
 ## Guard an action
 
@@ -81,6 +95,20 @@ The architecture image depicts the local path from an agent through the event lo
 4. The step result is recorded, and checkpoints can capture resumable state.
 5. On recovery, the event chain is verified; uncertain non-idempotent work goes to review.
 
+<details>
+<summary>CLI commands shipped in v0.1.0</summary>
+
+- `brapai doctor` — check Python, SQLite WAL, and policy environment health.
+- `brapai demo --no-color` — run the local crash-at-step-23 recovery and taint-block demo (`brapai-audit.html`).
+- `brapai runs` / `brapai digest <run_id>` / `brapai verify <run_id>` — list runs, print a compact status digest, or verify the SHA-256 event hash chain.
+- `brapai approvals list|approve|deny` — inspect or resolve held actions (`ApprovalPending`).
+- `brapai policy init|validate|explain <file>` — scaffold, validate, or inspect a guard and durability policy file.
+- `brapai shadow-report <run_id>` — review decisions logged under `mode = "shadow"` without blocking.
+- `brapai export <run_id> --format jsonl|html --output <path>` — export run history and audit reports.
+- `brapai bench --quick` / `brapai bench --durability strict|balanced` — reproduce local throughput, resume, and latency benchmarks.
+
+</details>
+
 ## Proof, not promises
 
 The guard result below comes from a project-generated development split, not a public prompt-injection benchmark or an independent red-team evaluation. It missed 7 attack cases; the source data lists them.
@@ -102,7 +130,7 @@ Chaos tests simulate process kills and tail loss, not real power failure. See [f
 
 ## What it does not do
 
-This is alpha software. Its rule-based guard reduces risk and does not guarantee safety. Rules are heuristic and can be evaded; see the [threat model](https://github.com/BrapAi/brapai/blob/main/docs/threat-model.md). It is not an operating-system sandbox, and it cannot roll back external side effects or protect a database from a local attacker who can rewrite and re-hash it.
+This is alpha software. Its rule-based guard reduces risk and does not guarantee safety. Rules are heuristic and can be evaded; see the [threat model](https://github.com/BrapAi/brapai/blob/main/docs/threat-model.md). It is not an operating-system sandbox, taint tracking does not follow arbitrary string transformations, and it cannot roll back external side effects or protect a database from a local attacker who can rewrite and re-hash it.
 
 The ML model, MCP proxy, notifications, dashboard, encrypted vault, and Pro tier are not in `v0.1.0`. Pro is unavailable, and no Pro feature set or pricing is published. See the [roadmap](https://github.com/BrapAi/brapai/blob/main/ROADMAP.md) for planned work.
 
@@ -117,4 +145,5 @@ No telemetry or network calls are made by the local core. Run data is stored in 
 - [Contributing](https://github.com/BrapAi/brapai/blob/main/CONTRIBUTING.md)
 - [Apache-2.0 license](https://github.com/BrapAi/brapai/blob/main/LICENSE)
 
-Please report where it breaks so the project can improve.
+**Help test `v0.1.0`:** Everything in `v0.1.0` is free under `Apache-2.0`. Try breaking the guard rules, taint tracking, or crash-resume flow and share edge cases or roadmap priorities in [GitHub Issues](https://github.com/BrapAi/brapai/issues).
+````
