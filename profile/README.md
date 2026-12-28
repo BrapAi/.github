@@ -28,13 +28,17 @@ brapai demo --no-color
 
 The local simulation interrupts a 40-step workflow, recovers recorded progress, and blocks a simulated email action. Open `brapai-audit.html` to inspect the event history. No source checkout, model account or API key is required. It sends no real email.
 
-## How it works
+## Implemented in v0.2.1
 
-- **Check** — Evaluate routed tool calls against deterministic rules, destination restrictions and approval requirements.
-- **Record** — Keep execution state, approvals and hash-chained events in local SQLite.
-- **Recover** — The gateway returns `DUPLICATE` for a completed call with a matching scoped operation key, tool and arguments. Uncertain external outcomes require trustworthy receiver-side evidence or review.
+| Capability | What the code does |
+| --- | --- |
+| Policy and approvals | Checks routed calls against configured rules, destination restrictions and explicit review requirements. |
+| Durable execution | Persists step intent, outcomes, approvals and hash-chained events in local SQLite. |
+| Crash recovery | Plans resume for eligible recorded steps and holds uncertain non-idempotent steps for review. |
+| Local MCP gateway | Proxies configured tools over STDIO; a completed matching scoped operation in the same database returns `DUPLICATE` with its reference. |
+| Developer diagnostics | `brapai check`, a runnable simulation and an HTML audit report. |
 
-BrapAI governs calls routed through its SDK or local MCP gateway. It does not sandbox the operating system, automatically reconcile external writes, or guarantee exactly-once delivery.
+Only SDK- or gateway-routed operations are covered; independent receiver evidence is needed for uncertain external outcomes.
 
 ### Execution architecture
 
@@ -98,9 +102,16 @@ The [source-hosted recovery walkthrough](https://github.com/BrapAi/brapai/blob/m
 
 These are controlled local worker-stop tests, not real-provider reconciliation or exactly-once guarantees.
 
-## Build with BrapAI
+## Verified additions in the public source
 
-Start with the [Python SDK example](https://github.com/BrapAi/brapai/blob/main/examples/invoice_demo.py) or configure a [local MCP gateway](https://github.com/BrapAi/brapai/blob/main/docs/MCP.md). Client registration is manual. [Verified framework](https://github.com/BrapAi/brapai/blob/main/docs/MCP.md#framework-verification) and [host checks](https://github.com/BrapAi/brapai/blob/main/docs/MCP.md#host-verification) show which direct tool calls and connection probes were tested. Full model-driven workflows remain unverified.
+These changes are merged and tested in GitHub `main`, separate from the current PyPI release.
+
+- [Crash and recovery snapshots](https://github.com/BrapAi/brapai/pull/32) — report persisted state at interruption and after resume.
+- [Receiver crash tests](https://github.com/BrapAi/brapai/pull/37) — six synthetic recovery regression cases with independent effect counts.
+- [Recovery walkthrough and MCP preflight](https://github.com/BrapAi/brapai/pull/38) — four controlled worker-stop boundaries; local dependency/API import checks (no host connection).
+- [Receiver evidence lab](https://github.com/BrapAi/brapai/pull/39) — 11 synthetic evidence scenarios; two receiver effects with blind retry versus one with a guarded retry.
+
+[Python SDK example](https://github.com/BrapAi/brapai/blob/main/examples/invoice_demo.py) · [Local MCP gateway guide](https://github.com/BrapAi/brapai/blob/main/docs/MCP.md) · [Reliability examples](https://github.com/BrapAi/brapai/blob/main/docs/RELIABILITY.md)
 
 <details>
 <summary>Captured demo and development benchmark evidence</summary>
