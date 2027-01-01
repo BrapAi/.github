@@ -10,7 +10,7 @@ Should it retry?
 
 BrapAI records execution state locally, checks configured tool calls against policy, and holds uncertain outcomes that are not safe to retry for review.
 
-`v0.2.1 Developer Preview (alpha)` · `Python 3.10+` · `Apache-2.0`
+`v0.2.2 Developer Preview` · `Python 3.10+` · `Apache-2.0`
 
 <!-- mcp-name: io.github.BrapAi/brapai -->
 
@@ -21,14 +21,14 @@ BrapAI records execution state locally, checks configured tool calls against pol
 In a new, empty directory with an activated Python 3.10+ virtual environment:
 
 ```sh
-python -m pip install "brapai==0.2.1"
+python -m pip install "brapai==0.2.2"
 brapai check
 brapai demo --no-color
 ```
 
 The local simulation interrupts a 40-step workflow, recovers recorded progress, and blocks a simulated email action. Open `brapai-audit.html` to inspect the event history. No source checkout, model account or API key is required. It sends no real email.
 
-## Implemented in v0.2.1
+## Implemented in v0.2.2
 
 | Capability | What the code does |
 | --- | --- |
@@ -37,6 +37,7 @@ The local simulation interrupts a 40-step workflow, recovers recorded progress, 
 | Crash recovery | Plans resume for eligible recorded steps and holds uncertain non-idempotent steps for review. |
 | Local MCP gateway | Proxies configured tools over STDIO; a completed matching scoped operation in the same database returns `DUPLICATE` with its reference. |
 | Developer diagnostics | `brapai check`, a runnable simulation and an HTML audit report. |
+| Recovery Inspector | Lists unresolved local steps and verifies selected event chains without replaying or modifying them. |
 
 Only SDK- or gateway-routed operations are covered; independent receiver evidence is needed for uncertain external outcomes.
 
@@ -102,9 +103,9 @@ The [source-hosted recovery walkthrough](https://github.com/BrapAi/brapai/blob/m
 
 These are controlled local worker-stop tests, not real-provider reconciliation or exactly-once guarantees.
 
-## Verified additions in the public source
+## Earlier verified additions
 
-These changes are merged and tested in GitHub `main`, separate from the current PyPI release.
+These changes were merged before v0.2.2. The links preserve the historical implementation evidence.
 
 - [Crash and recovery snapshots](https://github.com/BrapAi/brapai/pull/32) — report persisted state at interruption and after resume.
 - [Receiver crash tests](https://github.com/BrapAi/brapai/pull/37) — six synthetic recovery regression cases with independent effect counts.
@@ -114,7 +115,7 @@ These changes are merged and tested in GitHub `main`, separate from the current 
 [Python SDK example](https://github.com/BrapAi/brapai/blob/main/examples/invoice_demo.py) · [Local MCP gateway guide](https://github.com/BrapAi/brapai/blob/main/docs/MCP.md) · [Reliability examples](https://github.com/BrapAi/brapai/blob/main/docs/RELIABILITY.md)
 
 <details>
-<summary>Captured demo and development benchmark evidence</summary>
+<summary>Historical v0.2.1 demo and development benchmark evidence</summary>
 
 <!-- BEGIN DEMO OUTPUT -->
 ```text
