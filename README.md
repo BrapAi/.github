@@ -102,7 +102,7 @@ Chaos tests simulate process kills and tail loss, not real power failure. See [f
 
 ## What it does not do
 
-This is alpha software. Its rule-based guard reduces risk and does not guarantee safety. Rules are heuristic and can be evaded; see the [threat model](https://github.com/BrapAi/brapai/blob/main/docs/threat-model.md). It is not an operating-system sandbox, and it cannot roll back external side effects or protect a database from a local attacker who can rewrite and re-hash it.
+This is a developer preview. Its rule-based guard reduces risk and does not guarantee safety. Rules are heuristic and can be evaded; see the [threat model](https://github.com/BrapAi/brapai/blob/main/docs/threat-model.md). It is not an operating-system sandbox, and it cannot roll back external side effects or protect a database from a local attacker who can rewrite and re-hash it.
 
 The ML model, MCP proxy, notifications, dashboard, encrypted vault, and Pro tier are not in `v0.1.0`. Pro is unavailable, and no Pro feature set or pricing is published. See the [roadmap](https://github.com/BrapAi/brapai/blob/main/ROADMAP.md) for planned work.
 
